@@ -1,0 +1,3 @@
+/* Textes des demandes d'autorisation de macOS (hi) */
+"NSLocalNetworkUsageDescription" = "iMacLink इस Mac को Thunderbolt या Ethernet केबल से iMac से जोड़ता है।";
+"NSAudioCaptureUsageDescription" = "iMacLink Mac की ध्वनि iMac के स्पीकर पर चलाता है।";

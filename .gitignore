@@ -1,0 +1,12 @@
+# Apps compilées et captures du panneau
+build/
+snapshots/
+build.log
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
