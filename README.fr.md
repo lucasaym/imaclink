@@ -43,32 +43,22 @@ Par Lucas Aymard · version 0.5.1 · prototype sans garantie · interface en 18 
 
 Toutes les secondes, le Mac regarde si le lien suit (images sautées, aller-retour). Il descend d'un palier quand ça coince et remonte quand le palier du dessus tient dans le débit mesuré, avec un temps de pause pour éviter le yo-yo. Un palier qui a tenu 30 s est mémorisé pour ce lien et repris à la connexion suivante.
 
-## Prérequis
-
-| | Host (Mac principal) | Viewer (iMac) |
-|---|---|---|
-| Matériel | Mac Apple silicon | iMac Intel (développé et testé sur un 5K 2015, iMac17,1) |
-| macOS | 13 Ventura ou plus récent (14.2+ pour le son) | 12.3 ou plus récent s'il est compilé sur le Mac ; 10.15 ou plus récent s'il est compilé sur l'iMac |
-| Outils | Command Line Tools (`xcode-select --install`), pas besoin de Xcode | rien |
-
 ## Installation
 
-Depuis le Mac principal (compile les deux apps, installe le Host ici et le Viewer sur l'iMac par SSH) :
+1. Télécharge **iMacLink-x.y.z.dmg** dans la [dernière version](https://github.com/lucasaym/imaclink/releases/latest) et ouvre-le.
+2. Sur le Mac principal, glisse **iMacLink Host** dans Applications. Sur l'iMac, glisse **iMacLink Viewer** dans Applications.
+3. Relie les deux Mac par un câble Thunderbolt ou Ethernet et ouvre les deux apps.
 
-```bash
-bash build.sh all --install --deploy moi@mon-imac.local
-```
+**Premier lancement.** Les apps ne sont pas encore notarisées par Apple : macOS bloque chacune une fois.
+- macOS 15 Sequoia ou plus récent : ouvre l'app, clique sur *Terminé*, puis va dans *Réglages Système › Confidentialité et sécurité* et clique sur **Ouvrir quand même**.
+- macOS 14 ou plus ancien (l'iMac par exemple) : clic droit sur l'app, *Ouvrir*, puis *Ouvrir* encore.
 
-Le Viewer est compilé sur le Mac pour Intel (`x86_64`, macOS 12.3+), copié sur l'iMac, installé dans `/Applications` et relancé. Pour un iMac plus ancien que macOS 12.3, compile le Viewer sur l'iMac lui-même (`bash build.sh viewer --install`).
+**Autorisations sur le Mac.** Autorise *l'enregistrement de l'écran* quand macOS le demande, puis relance iMacLink Host. Pour le son, macOS demande aussi d'enregistrer l'audio du système. Pour piloter le Mac avec le clavier et la souris de l'iMac : *Accessibilité*. Le panneau indique ce qui manque, avec un bouton vers le bon réglage.
 
-| Commande | Effet |
-|---|---|
-| `bash build.sh host --install` | Host seul, installé et lancé sur ce Mac |
-| `bash build.sh viewer --deploy moi@mon-imac.local` | Viewer seul, envoyé et installé sur l'iMac |
-| `bash build.sh viewer --install` | Viewer installé sur la machine courante |
-| `bash build.sh` | détecte la machine : iMac → Viewer, sinon → Host |
-
-**Premier lancement du Host** : autorise-le dans *Réglages Système › Confidentialité et sécurité › Enregistrement de l'écran*, puis relance-le. Pour le son, macOS demande aussi l'autorisation d'enregistrer l'audio du système. Pour le clavier et la souris de l'iMac : *Accessibilité*. Les apps étant signées ad hoc, c'est à refaire après chaque recompilation ; le panneau signale ce qui manque, avec un bouton vers le bon réglage.
+| | Mac principal (iMacLink Host) | iMac (iMacLink Viewer) |
+|---|---|---|
+| Matériel | Mac Apple silicon | iMac Intel (développé et testé sur un 5K 2015, iMac17,1) |
+| macOS | 13 Ventura ou plus récent (14.2+ pour le son) | 12.3 Monterey ou plus récent |
 
 ## Câblage
 
@@ -125,7 +115,24 @@ Le mode capot fermé ne garde alors le Mac éveillé que pendant la diffusion. I
 
 ## Développement
 
-Le projet se compile avec `swiftc` depuis `build.sh`, sans projet Xcode. Avant chaque version :
+**Compiler depuis les sources** demande seulement les Command Line Tools (`xcode-select --install`), sans projet Xcode. Depuis le Mac principal, ceci compile les deux apps, installe le Host ici et le Viewer sur l'iMac par SSH :
+
+```bash
+bash build.sh all --install --deploy moi@mon-imac.local
+```
+
+| Commande | Effet |
+|---|---|
+| `bash build.sh host --install` | Host seul, installé et lancé sur ce Mac |
+| `bash build.sh viewer --deploy moi@mon-imac.local` | Viewer seul, envoyé et installé sur l'iMac |
+| `bash build.sh viewer --install` | Viewer compilé et installé sur la machine courante (tout iMac sous macOS 10.15+) |
+| `bash build.sh` | détecte la machine : iMac → Viewer, sinon → Host |
+
+Les apps compilées soi-même sont signées ad hoc : macOS redemande les autorisations après chaque recompilation.
+
+**Les versions** sont fabriquées par GitHub : publier une version avec une étiquette `vX.Y.Z` égale à `VERSION` dans `build.sh` lance [`.github/workflows/release.yml`](.github/workflows/release.yml), qui compile les deux apps sur un Mac de GitHub, les met dans un `.dmg` avec `tools/make_dmg.sh` et l'attache à la version.
+
+Avant chaque version :
 
 ```bash
 python3 tools/check_i18n.py      # chaque langue a toutes les phrases, avec les mêmes variables

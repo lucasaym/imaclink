@@ -1,0 +1,56 @@
+iMacLink — use an old iMac as a wired display for your Mac
+by Lucas Aymard
+
+WHICH APP GOES WHERE
+  • On your main Mac (Apple silicon, macOS 13 or later):
+      drag "iMacLink Host" to Applications.
+  • On the iMac (Intel, macOS 12.3 or later):
+      drag "iMacLink Viewer" to Applications.
+  Connect both Macs with a Thunderbolt or Ethernet cable.
+
+FIRST LAUNCH
+  The apps are not notarized by Apple yet, so macOS blocks them the first time.
+  • macOS 15 Sequoia or later: open the app, click Done, then go to
+    System Settings › Privacy & Security and click "Open Anyway".
+  • macOS 14 or earlier (the iMac, for example): Control-click the app,
+    choose Open, then Open again.
+  This is needed only once per app.
+
+PERMISSIONS (main Mac)
+  Allow Screen Recording when asked, then relaunch iMacLink Host.
+  For sound, also allow system audio recording. To drive the Mac with
+  the iMac's keyboard and mouse, allow Accessibility. The panel shows
+  what is missing, with a button to the right setting.
+
+More: https://github.com/lucasaym/imaclink
+
+────────────────────────────────────────────────────────────────
+
+iMacLink — un vieil iMac comme écran filaire pour ton Mac
+par Lucas Aymard
+
+QUELLE APP OÙ
+  • Sur le Mac principal (Apple silicon, macOS 13 ou plus récent) :
+      glisse « iMacLink Host » dans Applications.
+  • Sur l'iMac (Intel, macOS 12.3 ou plus récent) :
+      glisse « iMacLink Viewer » dans Applications.
+  Relie les deux Mac par un câble Thunderbolt ou Ethernet.
+
+PREMIER LANCEMENT
+  Les apps ne sont pas encore notarisées par Apple : macOS les bloque la
+  première fois.
+  • macOS 15 Sequoia ou plus récent : ouvre l'app, clique sur Terminé, puis
+    va dans Réglages Système › Confidentialité et sécurité et clique sur
+    « Ouvrir quand même ».
+  • macOS 14 ou plus ancien (l'iMac par exemple) : clic droit sur l'app,
+    Ouvrir, puis Ouvrir encore.
+  Une seule fois par app.
+
+AUTORISATIONS (Mac principal)
+  Autorise l'enregistrement de l'écran quand macOS le demande, puis relance
+  iMacLink Host. Pour le son, autorise aussi l'enregistrement audio du
+  système. Pour piloter le Mac avec le clavier et la souris de l'iMac :
+  Accessibilité. Le panneau indique ce qui manque, avec un bouton vers le
+  bon réglage.
+
+Plus d'infos : https://github.com/lucasaym/imaclink

@@ -1,0 +1,75 @@
+# Builds both apps on a GitHub Mac, packs them into iMacLink-<version>.dmg
+# and attaches it to the GitHub release.
+#
+#   • Publish a release on GitHub (Releases › Draft a new release, tag vX.Y.Z):
+#     the .dmg is added to it automatically.
+#   • Or by hand: Actions › Release › Run workflow, with the tag (e.g. v0.5.1).
+#     The release is created if it doesn't exist yet.
+#
+# The tag must match VERSION in build.sh.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag, e.g. v0.5.1"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the version
+        run: |
+          VERSION="$(sed -n 's/^VERSION="\(.*\)"$/\1/p' build.sh)"
+          echo "VERSION=${VERSION}" >> "${GITHUB_ENV}"
+          if [ "v${VERSION}" != "${TAG}" ]; then
+            echo "::error::build.sh says ${VERSION} but the tag is ${TAG}"
+            exit 1
+          fi
+
+      - name: Build both apps
+        run: |
+          sw_vers
+          swiftc --version
+          bash build.sh host
+          bash build.sh viewer
+          lipo -archs "build/iMacLink Host.app/Contents/MacOS/iMacLinkHost"
+          lipo -archs "build/iMacLink Viewer.app/Contents/MacOS/iMacLinkViewer"
+
+      - name: Make the disk image
+        run: bash tools/make_dmg.sh
+
+      - name: Release notes
+        run: |
+          awk -v v="${VERSION}" 'index($0, "## " v " ") == 1 { f = 1; next } /^## / && f { exit } f' CHANGELOG.md > notes.md
+          sed "s/{{VERSION}}/${VERSION}/g" docs/release-install.md >> notes.md
+          cat notes.md
+
+      - name: Publish
+        run: |
+          DMG="build/iMacLink-${VERSION}.dmg"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${DMG}" --clobber
+            if [ -z "$(gh release view "${TAG}" --json body --jq .body)" ]; then
+              gh release edit "${TAG}" --notes-file notes.md
+            fi
+          else
+            gh release create "${TAG}" "${DMG}" --target "${GITHUB_SHA}" \
+              --title "iMacLink ${VERSION}" --notes-file notes.md
+          fi

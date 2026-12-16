@@ -43,32 +43,22 @@ By Lucas Aymard · version 0.5.1 · prototype, no warranty · interface in 18 la
 
 Every second, the Mac checks whether the link keeps up (dropped frames, round trip). It steps down a rung when it struggles and steps back up when the rung above fits the measured bandwidth, with a cooldown to avoid bouncing. A rung that held for 30 s is remembered per link and reused at the next connection.
 
-## Requirements
-
-| | Host (main Mac) | Viewer (iMac) |
-|---|---|---|
-| Hardware | Apple silicon Mac | Intel iMac (built and tested on a 5K 2015, iMac17,1) |
-| macOS | 13 Ventura or later (14.2+ for sound) | 12.3 or later when built on the Mac; 10.15 or later when built on the iMac itself |
-| Tools | Command Line Tools (`xcode-select --install`), no Xcode needed | nothing |
-
 ## Install
 
-From the main Mac (builds both apps, installs the Host here and the Viewer on the iMac over SSH):
+1. Download **iMacLink-x.y.z.dmg** from the [latest release](https://github.com/lucasaym/imaclink/releases/latest) and open it.
+2. On your main Mac, drag **iMacLink Host** to Applications. On the iMac, drag **iMacLink Viewer** to Applications.
+3. Connect both Macs with a Thunderbolt or Ethernet cable and open both apps.
 
-```bash
-bash build.sh all --install --deploy you@your-imac.local
-```
+**First launch.** The apps aren't notarized by Apple yet, so macOS blocks each of them once:
+- macOS 15 Sequoia or later: open the app, click *Done*, then go to *System Settings › Privacy & Security* and click **Open Anyway**.
+- macOS 14 or earlier (the iMac, for example): Control-click the app, choose *Open*, then *Open* again.
 
-The Viewer is built on the Mac for Intel (`x86_64`, macOS 12.3+), copied to the iMac, installed in `/Applications` and relaunched. For an iMac older than macOS 12.3, build the Viewer on the iMac itself (`bash build.sh viewer --install`).
+**Permissions on the Mac.** Allow *Screen Recording* when asked, then relaunch iMacLink Host. For sound, macOS also asks to record system audio. To drive the Mac with the iMac's keyboard and mouse: *Accessibility*. The panel shows what's missing, with a button to the right setting.
 
-| Command | Does |
-|---|---|
-| `bash build.sh host --install` | Host only, installed and launched on this Mac |
-| `bash build.sh viewer --deploy you@your-imac.local` | Viewer only, sent to and installed on the iMac |
-| `bash build.sh viewer --install` | Viewer installed on the current machine |
-| `bash build.sh` | detects the machine: iMac → Viewer, otherwise → Host |
-
-**First launch of the Host**: allow it in *System Settings › Privacy & Security › Screen Recording*, then relaunch it. For sound, macOS also asks to record system audio. For the iMac's keyboard and mouse: *Accessibility*. The apps are signed ad hoc, so this has to be done again after each rebuild; the panel shows what's missing, with a button to the right setting.
+| | Main Mac (iMacLink Host) | iMac (iMacLink Viewer) |
+|---|---|---|
+| Hardware | Apple silicon Mac | Intel iMac (built and tested on a 5K 2015, iMac17,1) |
+| macOS | 13 Ventura or later (14.2+ for sound) | 12.3 Monterey or later |
 
 ## Cabling
 
@@ -125,7 +115,24 @@ Closed-lid mode then keeps the Mac awake only while streaming. It turns itself o
 
 ## Development
 
-The project builds with `swiftc` from `build.sh`; there is no Xcode project. Before each release:
+**Building from source** needs only the Command Line Tools (`xcode-select --install`), no Xcode project. From the main Mac, this builds both apps, installs the Host here and the Viewer on the iMac over SSH:
+
+```bash
+bash build.sh all --install --deploy you@your-imac.local
+```
+
+| Command | Does |
+|---|---|
+| `bash build.sh host --install` | Host only, installed and launched on this Mac |
+| `bash build.sh viewer --deploy you@your-imac.local` | Viewer only, sent to and installed on the iMac |
+| `bash build.sh viewer --install` | Viewer built and installed on the current machine (any iMac with macOS 10.15+) |
+| `bash build.sh` | detects the machine: iMac → Viewer, otherwise → Host |
+
+Self-built apps are signed ad hoc, so macOS asks for the permissions again after each rebuild.
+
+**Releases** are built by GitHub: publishing a release with a `vX.Y.Z` tag that matches `VERSION` in `build.sh` runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds both apps on a GitHub Mac, packs them with `tools/make_dmg.sh` and attaches the `.dmg` to the release.
+
+Before each release:
 
 ```bash
 python3 tools/check_i18n.py      # every language has every phrase, same placeholders
