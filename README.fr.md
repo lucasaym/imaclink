@@ -8,7 +8,7 @@ Utiliser un vieil iMac (5K ou autre) comme **écran externe filaire** d'un Mac r
 
 Par Lucas Aymard · version 0.5.1 · prototype sans garantie · interface en 18 langues, anglais par défaut.
 
-🇬🇧 [English version](README.md)
+🇬🇧 [English](README.md) · 🇫🇷 **Français** · 🇩🇪 [Deutsch](README.de.md) · 🇪🇸 [Español](README.es.md) · 🇮🇹 [Italiano](README.it.md) · 🇧🇷 [Português](README.pt-BR.md) · 🇯🇵 [日本語](README.ja.md) · 🇨🇳 [简体中文](README.zh-Hans.md)
 
 ## Fonctions
 
@@ -76,7 +76,7 @@ open -a "iMacLink Host" --args --viewer 169.254.x.x
 
 ## Réglages conseillés sur l'iMac
 
-1. Panneau du Mac › **iMac** (ou ⌘, dans le Viewer) → **Appliquer les réglages recommandés** (mot de passe à saisir sur l'iMac) et **Lancer le Viewer à l'ouverture de session**.
+1. Panneau du Mac › **iMac** (ou ⌘, dans le Viewer) → **Appliquer les réglages d'énergie recommandés…** (mot de passe à saisir sur l'iMac) et **Lancer le Viewer à l'ouverture de session**.
 2. *Préférences Système › Utilisateurs et groupes › Options* → **connexion automatique** (impossible si FileVault est activé).
 3. *Préférences Système › Sécurité et confidentialité › Général* → décocher **Exiger le mot de passe** après la suspension d'activité ou l'économiseur d'écran. Sinon, au réveil, l'écran de verrouillage de l'iMac cache l'image du Mac.
 
@@ -105,7 +105,7 @@ Branché sur secteur, un MacBook peut rester éveillé capot fermé grâce au mo
 <ton-utilisateur> ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1
 ```
 
-Le mode capot fermé ne garde alors le Mac éveillé que pendant la diffusion. Il se coupe tout seul 2 minutes après la déconnexion de l'iMac, sous 20 % de batterie, en surchauffe critique et à la fermeture de l'app, et il est rétabli au lancement suivant si l'app a planté. *Retirer l'autorisation…* supprime la règle. Pour tout remettre à la main : `sudo pmset -a disablesleep 0`.
+Le mode capot fermé ne garde alors le Mac éveillé que pendant la diffusion. Il se coupe tout seul 2 minutes après la déconnexion de l'iMac, sous 20 % de batterie, en surchauffe critique et à la fermeture de l'app ; si l'app a planté, la veille normale est rétablie au lancement suivant. *Retirer l'autorisation…* supprime la règle. Pour tout remettre à la main : `sudo pmset -a disablesleep 0`.
 
 ## Diagnostics
 

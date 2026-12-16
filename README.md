@@ -8,7 +8,7 @@ Use an old iMac (5K or other) as a **wired external display** for a recent Mac, 
 
 By Lucas Aymard · version 0.5.1 · prototype, no warranty · interface in 18 languages, English by default.
 
-🇫🇷 [Version française](README.fr.md)
+🇬🇧 **English** · 🇫🇷 [Français](README.fr.md) · 🇩🇪 [Deutsch](README.de.md) · 🇪🇸 [Español](README.es.md) · 🇮🇹 [Italiano](README.it.md) · 🇧🇷 [Português](README.pt-BR.md) · 🇯🇵 [日本語](README.ja.md) · 🇨🇳 [简体中文](README.zh-Hans.md)
 
 ## Features
 
@@ -76,7 +76,7 @@ open -a "iMacLink Host" --args --viewer 169.254.x.x
 
 ## Recommended iMac setup
 
-1. Mac panel › **iMac** (or ⌘, in the Viewer) → **Apply recommended settings** (password typed on the iMac) and **Open the Viewer at login**.
+1. Mac panel › **iMac** (or ⌘, in the Viewer) → **Apply recommended energy settings…** (password typed on the iMac) and **Open the Viewer at login**.
 2. *System Preferences › Users & Groups › Login Options* → **automatic login** (not possible with FileVault on).
 3. *System Preferences › Security & Privacy › General* → uncheck **Require password** after sleep or screen saver. Otherwise, after waking, the iMac's lock screen hides the Mac's picture.
 
@@ -105,7 +105,7 @@ When a MacBook is plugged in, macOS can keep it awake with the lid closed (Apple
 <your-user> ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1
 ```
 
-Closed-lid mode then keeps the Mac awake only while streaming. It turns itself off 2 minutes after the iMac disconnects, below 20 % battery, on critical heat and when the app quits, and is restored at the next launch if the app crashed. *Remove authorization…* deletes the rule. To reset everything by hand: `sudo pmset -a disablesleep 0`.
+Closed-lid mode then keeps the Mac awake only while streaming. It turns itself off 2 minutes after the iMac disconnects, below 20 % battery, on critical heat and when the app quits; if the app crashed, normal sleep is restored at the next launch. *Remove authorization…* deletes the rule. To reset everything by hand: `sudo pmset -a disablesleep 0`.
 
 ## Diagnostics
 
