@@ -1,60 +1,59 @@
-# Recette d'iMacLink 0.5.1
+# iMacLink 0.5.1 test report
 
-Recette du 16/12/2026. Les outils sont dans `tools/` et se relancent à chaque modification.
+Run on 2026-12-16. The tools live in `tools/` and are re-run after every change.
 
-| # | Point testé | Comment | Résultat |
+| # | What is tested | How | Result |
 |---|---|---|---|
-| 1 | Syntaxe Swift des 24 fichiers | analyseur tree-sitter-swift | ✓ |
-| 2 | Traductions : 202 phrases × 17 langues, variables `%@` identiques, émoji 🧟 et repères du slogan `[ ]` `{ }` conservés | `python3 tools/check_i18n.py` | ✓ 202/202 partout |
-| 3 | Aucune phrase d'interface oubliée en dur | extraction automatique de `L()`, `Lv()`, `status()`, `setWaiting()`, `LKey()` | ✓ |
-| 4 | Arguments des traductions tous en texte (pas de nombre passé à `%@`) | revue des appels avec variables | ✓ |
-| 5 | Protocole : 21 messages, chacun envoyé d'un côté et traité de l'autre | `python3 tools/check_protocol.py` | ✓ |
-| 6 | Ordres Mac → iMac : 17 ordres envoyés = 17 traités (dont `language`) | idem | ✓ |
-| 7 | État de l'iMac : 16 champs, tous remplis | idem | ✓ |
-| 8 | Clavier/souris : 6 évènements, tailles écrites par l'iMac = tailles exigées par le Mac | idem | ✓ |
-| 9 | `build.sh` : bash 3.2, bonnes pratiques | `bash -n`, `shellcheck` | ✓ aucune remarque |
-| 10 | `build.sh host` puis `viewer` de bout en bout | exécuté avec des `swiftc`, `codesign`, `ditto`, `ssh`… simulés | ✓ apps complètes, Info.plist valides (0.5.0, région `en`), 17 fichiers de traduction + 18 `.lproj` dans chaque app, chaque demande d'autorisation traduite dans les 18 langues |
-| 11 | Réglage automatique : veille du 15/12 rejouée | `python3 tools/test_logic.py` (portage à l'identique) | ✓ l'estimation reste à 900 Mbit/s (au lieu de 20) |
-| 12 | Réglage automatique : saturation réelle, lien dégradé, palier mémorisé, palier forcé, démarrage | idem | ✓ |
-| 12b | Calage de l'affichage de l'iMac (1 s, 2 s) : pas de descente ni de baisse de l'estimation ; iMac débordé en continu : descente quand même | `python3 tools/test_logic.py`, scénario G (rejoue la descente du 16/12 à 07:51) | ✓ |
-| 13 | Paquet Wake-on-LAN (102 octets, adresses invalides refusées) | idem | ✓ |
-| 14 | Icônes : `.icns` lisible en 16 → 1024 px, icône de barre de menus en modèle | Pillow | ✓ |
-| 15 | Pied du panneau dans la langue la plus longue : globe (170 px) + ⓘ v0.5.0 + Quitter tiennent dans 352 px | calcul sur les traductions les plus longues (« Idioma del sistema », « বন্ধ করুন ») | ✓ |
-| 16 | Auteur : « Lucas Aymard » seulement, aucun pseudo ni lien de dépôt dans les apps et la doc | recherche dans tout le projet | ✓ |
-| 17 | Compilation Host (arm64, macOS 13) et Viewer (x86_64, macOS 12.3) | sur le MacBook, Command Line Tools, le 16/12 | ✓ 0 erreur, 0 avertissement |
-| 18 | Mise en page dans les 18 langues, 7 pages (accueil, affichage, clavier/souris, énergie, iMac, avancé, à propos) | `--snapshots` : 126 captures, planches contact par page | 1re passe (thème sombre) : 6 défauts, corrigés ; 2e passe sur la 0.5.1 installée (thème clair) : ✓ rien ne déborde, slogan traduit partout, menus alignés, section ouverte visible, flèches arabes justes |
-| 18b | Journaux du 15 et du 16/12 : cause des descentes en BC1 | 24 descentes relues : la plupart à ~1 020–1 080 ms ou ~2 030 ms d'aller-retour, signature de l'attente de 1 s de `nextDrawable()` sur l'iMac | ✓ cause trouvée, corrigée en 0.5.1 |
-| 19 | Essais réels : panneau, langues, arabe de droite à gauche, clavier/souris de l'iMac, Wake-on-LAN, veille | sur les deux Mac | à faire |
+| 1 | Swift syntax of all 24 files | tree-sitter-swift parser | ✓ |
+| 2 | Translations: 202 phrases × 17 languages, same `%@` placeholders, 🧟 emoji and tagline markers `[ ]` `{ }` kept | `python3 tools/check_i18n.py` | ✓ 202/202 everywhere |
+| 3 | No interface text left hard-coded | automatic extraction of `L()`, `Lv()`, `status()`, `setWaiting()`, `LKey()` | ✓ |
+| 4 | Translation arguments are all strings (no number passed to `%@`) | review of every call with arguments | ✓ |
+| 5 | Protocol: 21 messages, each sent on one side and handled on the other | `python3 tools/check_protocol.py` | ✓ |
+| 6 | Mac → iMac commands: 17 sent = 17 handled (including `language`) | same | ✓ |
+| 7 | iMac state: 16 fields, all filled in | same | ✓ |
+| 8 | Keyboard/mouse: 6 events, sizes written by the iMac = sizes expected by the Mac | same | ✓ |
+| 9 | `build.sh`: bash 3.2, good practices | `bash -n`, `shellcheck` | ✓ no warnings |
+| 10 | `build.sh host` then `viewer`, end to end | run with stubbed `swiftc`, `codesign`, `ditto`, `ssh`… | ✓ complete apps, valid Info.plist (region `en`), 17 translation files + 18 `.lproj` in each app, every permission prompt translated into all 18 languages |
+| 11 | Automatic quality: real sleep/wake replayed | `python3 tools/test_logic.py` (one-to-one port) | ✓ the estimate stays at 900 Mbit/s (instead of 20) |
+| 12 | Automatic quality: real saturation, degraded link, remembered rung, forced rung, startup | same | ✓ |
+| 12b | iMac display stall (1 s, 2 s): no step down and no drop of the estimate; iMac overloaded all the time: still steps down | `python3 tools/test_logic.py`, scenario G (replays a real 1,034 ms stall) | ✓ |
+| 13 | Wake-on-LAN packet (102 bytes, invalid addresses rejected) | same | ✓ |
+| 14 | Icons: `.icns` readable from 16 to 1024 px, template menu bar icon | Pillow | ✓ |
+| 15 | Panel footer in the longest language: globe (170 px) + ⓘ version + Quit fit in 352 px | computed on the longest translations ("Idioma del sistema", "বন্ধ করুন") | ✓ |
+| 16 | Author credited as "Lucas Aymard" everywhere in the apps and docs | search across the project | ✓ |
+| 17 | Build: Host (arm64, macOS 13) and Viewer (x86_64, macOS 12.3) | on an Apple silicon MacBook Pro, Command Line Tools | ✓ 0 errors, 0 warnings |
+| 18 | Layout in 18 languages, 7 pages (home, display, input, energy, iMac, advanced, about) | `--snapshots`: 126 screenshots, contact sheets per page | first pass (dark mode): 6 defects, fixed; second pass on the installed 0.5.1 (light mode): ✓ nothing overflows, tagline translated everywhere, menus aligned, open section visible, Arabic arrows correct |
+| 18b | Cause of the drops to BC1 seen in real use | 24 drops reviewed in the logs: most had a ~1,020–1,080 ms or ~2,030 ms round trip, the signature of the iMac waiting 1 s in `nextDrawable()` | ✓ cause found, fixed in 0.5.1 |
+| 19 | Real use: panel, languages, Arabic right to left, iMac keyboard/mouse, Wake-on-LAN, sleep | on both Macs | in progress |
 
-## Changements de mise en page de la 0.5.0 (contre les « tressautements »)
+## Layout changes in 0.5.0 (against the panel "jumping")
 
-- Panneau à taille fixe (380 × 640) : `NSPopover.contentSize` fixe, `sizingOptions` vides, aucune hauteur calculée à l'ouverture d'une section.
-- Carte d'état à hauteur fixe (124 px), sections dans un `ScrollView`.
-- Chiffres en largeur fixe (`monospacedDigit`) : le débit et la latence ne font plus bouger leur ligne.
-- Libellés sur une ligne avec réduction automatique ; résumés de section tronqués ; menus déroulants à largeur fixe (140 px) ; choix segmentés sous leur titre.
-- Paires de boutons côte à côte, ou l'une sous l'autre si la langue est trop longue (`ViewThatFits`).
-- Message de confirmation en surimpression en bas, sans décaler le contenu.
+- Fixed-size panel (380 × 640): fixed `NSPopover.contentSize`, empty `sizingOptions`, no height computed when a section opens.
+- Status card with a constant minimum height, sections inside a `ScrollView`.
+- Fixed-width digits (`monospacedDigit`): bandwidth and latency no longer shift their row.
+- One-line labels that shrink if needed; truncated section summaries; fixed-width pop-up menus (140 px); segmented choices below their title.
+- Button pairs side by side, or stacked when the language is too long (`ViewThatFits`).
+- Confirmation message as an overlay at the bottom, without pushing the content.
 
-## Défauts trouvés par les captures (1re passe, 16/12) et corrigés
+## Defects found with the screenshots (first pass) and fixed
 
-1. **Slogan du pied de panneau resté en anglais** dans les 17 autres langues. La vue `TaglineText` n'avait aucun champ qui change avec la langue : SwiftUI la croyait identique et gardait l'ancien texte. Même défaut pour l'historique (`ChangelogBlock`). Correctif : champ `lang` dans les deux vues. Touchait aussi l'usage réel (changement de langue dans le panneau).
-2. **5e ligne de la carte d'état réduite** (« Débit », « Durchsatz »…) : la carte de 124 px de haut était trop basse de quelques pixels. Hauteur minimale de 128 px au lieu d'une hauteur fixe.
-3. **Menus déroulants mal alignés** dans la section iMac : le menu prend la largeur de son texte et se centrait dans sa colonne. Alignés à droite.
-4. **Arabe** : flèche d'une section fermée vers la droite, d'une section ouverte vers le haut. Symboles explicites (gauche / bas) au lieu d'une rotation.
-5. **Section ouverte en bas de liste** (Énergie, iMac) : son contenu restait caché sous le pied. La zone défile d'elle-même jusqu'à la section ouverte.
-6. **Résumé « Control the M… » coupé** quand le titre de la section est long : un résumé court (« On » / « Aan » / « Activé »…) le remplace s'il ne tient pas.
+1. **Footer tagline stuck in English** in the 17 other languages. The `TaglineText` view had no property that changes with the language, so SwiftUI considered it unchanged and kept the old text. Same defect for the changelog (`ChangelogBlock`). Fix: a `lang` property in both views. This also affected real use (changing the language in the panel).
+2. **Fifth row of the status card shrunk** ("Débit", "Durchsatz"…): the 124 px card was a few pixels too short. Minimum height of 128 px instead of a fixed height.
+3. **Misaligned pop-up menus** in the iMac section: a menu takes the width of its text and was centered in its column. Now right-aligned.
+4. **Arabic**: a closed section's arrow pointed right and an open one's pointed up. Explicit symbols (left / down) instead of a rotation.
+5. **Open section at the bottom of the list** (Energy, iMac): its content stayed hidden under the footer. The list now scrolls to the open section by itself.
+6. **"Control the M…" summary cut off** when the section title is long: a short summary ("On" / "Aan" / "Activé"…) replaces it when it doesn't fit.
 
-## Défauts trouvés et corrigés pendant la recette
+## Other defects found and fixed during testing
 
-- 0.4 : textes des demandes d'autorisation restés en français dans l'Info.plist, messages d'erreur du son en français, résumé des diagnostics mixte, chute de l'estimation du débit après une veille (voir la recette 0.4).
-- 0.5 : une clé en trop dans `ja.json` (retirée) ; le style du slogan de l'iMac sorti de la vue d'attente pour servir aussi aux réglages et à la page À propos ; l'outil de captures limité au fil principal (`@MainActor`) pour les compilateurs Swift récents.
+- 0.4: permission prompts left in French in the Info.plist, sound error messages in French, mixed-language diagnostics summary, bandwidth estimate collapsing after sleep.
+- 0.5: an extra key in `ja.json` (removed); the iMac tagline styling moved out of the waiting view so the settings and About page can use it too; the screenshot tool restricted to the main thread (`@MainActor`) for recent Swift compilers.
 
-## À vérifier sur les Mac (points 17 à 19)
+## To check on real hardware (points 17 to 19)
 
-0. **0.5.1** : utiliser le Mac une heure comme d'habitude ; `Host.log` ne doit plus montrer de « descente » avec un aller-retour de ~1 030 ms. Si `Viewer.log` contient « affichage bloqué par macOS », noter ce qui se passait à ce moment-là sur l'iMac.
-
-1. Panneau : chaque section s'ouvre sans que le panneau change de taille ; rien ne déborde de sa carte.
-2. Langue : passer en allemand (textes longs), en arabe (mise en page inversée), en japonais, puis revenir en anglais ; l'iMac suit.
-3. ⓘ v0.5.0 en bas à droite : la page À propos s'ouvre, « Retour » ramène au panneau, l'historique s'affiche dans la langue choisie (français ou anglais).
-4. Slogan : *your MacBook is the brain* en violet sur le Mac, *your iMac is the body* en violet sur l'iMac.
-5. Clavier/souris de l'iMac, Wake-on-LAN, veille du Mac : comme en 0.4.
+0. **0.5.1**: use the Mac for an hour as usual; `Host.log` should show no more step down with a ~1,030 ms round trip. If `Viewer.log` contains a display stall line, note what was happening on the iMac at that moment.
+1. Panel: every section opens without the panel changing size; nothing overflows its card.
+2. Language: switch to German (long texts), Arabic (mirrored layout), Japanese, then back to English; the iMac follows.
+3. ⓘ version at the bottom right: the About page opens, "Back" returns to the panel, the changelog shows in the chosen language (French or English).
+4. Tagline: *your MacBook is the brain* in purple on the Mac, *your iMac is the body* in purple on the iMac.
+5. iMac keyboard/mouse, Wake-on-LAN, Mac sleep: as in 0.4.
