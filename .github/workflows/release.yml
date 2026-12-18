@@ -55,6 +55,16 @@ jobs:
       - name: Make the disk image
         run: bash tools/make_dmg.sh
 
+      - name: Picture of the disk image window
+        continue-on-error: true
+        run: bash tools/preview_dmg.sh "build/iMacLink-${VERSION}.dmg" build/dmg-window.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmg-window
+          path: build/dmg-window.png
+          if-no-files-found: ignore
+
       - name: Release notes
         run: |
           awk -v v="${VERSION}" 'index($0, "## " v " ") == 1 { f = 1; next } /^## / && f { exit } f' CHANGELOG.md > notes.md
